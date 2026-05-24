@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Kalkulator Leverage Forex</title>
+
+<style>
+  
+body{
+  margin:0;
+  padding:30px;
+  background:#f5f5f5;
+  font-family:Georgia,serif;
+}
+
+.leverage-sim{
+  background:#f5f5f5;
+  max-width:1200px;
+  margin:auto;
+}
+
+.ls-title{
+  font-size:42px;
+  font-weight:bold;
+  margin-bottom:40px;
+  color:#000;
+}
+
+.ls-row{
+  margin-bottom:35px;
+}
+
+.ls-top{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:14px;
+}
+
+.ls-lbl{
+  font-size:22px;
+  color:#000;
+}
+
+.ls-val{
+  font-size:28px;
+  font-weight:bold;
+  color:#000;
+}
+
+input[type=range]{
+  width:100%;
+  height:6px;
+  appearance:none;
+  background:#cfcfcf;
+  outline:none;
+}
+
+input[type=range]::-webkit-slider-thumb{
+  appearance:none;
+  width:16px;
+  height:16px;
+  background:#222;
+  cursor:pointer;
+}
+
+.results{
+  display:grid;
+  grid-template-columns:repeat(5,1fr);
+  gap:25px;
+  margin-top:50px;
+}
+
+.result-box{
+  text-align:center;
+}
+
+.result-label{
+  font-size:14px;
+  margin-bottom:12px;
+  text-transform:uppercase;
+}
+
+.result-value{
+  font-size:42px;
+  font-weight:bold;
+}
+
+.amber{
+  color:#c07a00;
+}
+
+.green{
+  color:#0b8f65;
+}
+
+.green-box{
+  background:#dff3ea;
+  border:1px solid #8ed9bc;
+  padding:20px;
+}
+
+.margin-level{
+  margin-top:40px;
+}
+
+.disclaimer{
+  margin-top:40px;
+  font-size:14px;
+  line-height:1.7;
+}
+
+@media(max-width:768px){
+
+.results{
+  grid-template-columns:repeat(2,1fr);
+}
+
+.ls-title{
+  font-size:30px;
+}
+
+.result-value{
+  font-size:28px;
+}
+
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="leverage-sim">
+
+<div class="ls-title">
+Kalkulator Profit/Loss per Trade
+</div>
+
+<!-- MODAL -->
+<div class="ls-row">
+
+<div class="ls-top">
+<div class="ls-lbl">Modal (Ekuitas)</div>
+<div class="ls-val" id="modalOut">$2,200</div>
+</div>
+
+<input type="range"
+min="100"
+max="10000"
+step="100"
+value="2200"
+id="modal">
+
+</div>
+
+<!-- LEVERAGE -->
+<div class="ls-row">
+
+<div class="ls-top">
+<div class="ls-lbl">Leverage</div>
+<div class="ls-val" id="levOut">1:200</div>
+</div>
+
+<input type="range"
+min="10"
+max="500"
+value="200"
+id="lev">
+
+</div>
+
+<!-- LOT -->
+<div class="ls-row">
+
+<div class="ls-top">
+<div class="ls-lbl">Ukuran Lot</div>
+<div class="ls-val" id="lotOut">0.07 lot</div>
+</div>
+
+<input type="range"
+min="1"
+max="100"
+value="7"
+id="lot">
+
+</div>
+
+<!-- PIP -->
+<div class="ls-row">
+
+<div class="ls-top">
+<div class="ls-lbl">Pergerakan Harga</div>
+<div class="ls-val" id="pipOut">+30 pip</div>
+</div>
+
+<input type="range"
+min="-100"
+max="100"
+value="30"
+id="pip">
+
+</div>
+
+<!-- RESULT -->
+<div class="results">
+
+<div class="result-box">
+<div class="result-label">NILAI POSISI</div>
+<div class="result-value amber" id="rPosisi">$7,000</div>
+</div>
+
+<div class="result-box">
+<div class="result-label">MARGIN REQ.</div>
+<div class="result-value" id="rMargin">$35</div>
+</div>
+
+<div class="result-box">
+<div class="result-label">FREE MARGIN</div>
+<div class="result-value" id="rFree">$2,186</div>
+</div>
+
+<div class="result-box green-box">
+<div class="result-label">PROFIT / LOSS</div>
+<div class="result-value green" id="rPl">+$21</div>
+</div>
+
+<div class="result-box">
+<div class="result-label">RETURN ON MARGIN</div>
+<div class="result-value" id="rRom">60.0%</div>
+</div>
+
+</div>
+
+<div class="margin-level">
+
+<div class="result-label">
+MARGIN LEVEL
+</div>
+
+<div class="result-value" id="rMl">
+6346%
+</div>
+
+</div>
+
+<div class="disclaimer">
+* Simulasi menggunakan EUR/USD di mana nilai pip = $10 per lot standar.
+Angka aktual bervariasi tergantung pair, broker, dan kondisi pasar.
+</div>
+
+</div>
+
+<script>
+
+function updateCalc(){
+
+var modal =
+parseFloat(document.getElementById('modal').value);
+
+var leverage =
+parseFloat(document.getElementById('lev').value);
+
+var lot =
+parseFloat(document.getElementById('lot').value)/100;
+
+var pip =
+parseFloat(document.getElementById('pip').value);
+
+document.getElementById('modalOut').innerHTML =
+'$'+modal.toLocaleString();
+
+document.getElementById('levOut').innerHTML =
+'1:'+leverage;
+
+document.getElementById('lotOut').innerHTML =
+lot.toFixed(2)+' lot';
+
+document.getElementById('pipOut').innerHTML =
+(pip>=0?'+':'')+pip+' pip';
+
+var posisi =
+lot*100000;
+
+var margin =
+posisi/leverage;
+
+var profit =
+pip*(lot*10);
+
+var equity =
+modal+profit;
+
+var free =
+equity-margin;
+
+var rom =
+(profit/margin)*100;
+
+var ml =
+(equity/margin)*100;
+
+document.getElementById('rPosisi').innerHTML =
+'$'+Math.round(posisi).toLocaleString();
+
+document.getElementById('rMargin').innerHTML =
+'$'+Math.round(margin).toLocaleString();
+
+document.getElementById('rFree').innerHTML =
+'$'+Math.round(free).toLocaleString();
+
+document.getElementById('rPl').innerHTML =
+(profit>=0?'+$':'-$')+
+Math.abs(Math.round(profit)).toLocaleString();
+
+document.getElementById('rRom').innerHTML =
+rom.toFixed(1)+'%';
+
+document.getElementById('rMl').innerHTML =
+Math.round(ml)+'%';
+
+}
+
+document.getElementById('modal')
+.addEventListener('input',updateCalc);
+
+document.getElementById('lev')
+.addEventListener('input',updateCalc);
+
+document.getElementById('lot')
+.addEventListener('input',updateCalc);
+
+document.getElementById('pip')
+.addEventListener('input',updateCalc);
+
+updateCalc();
+
+</script>
+
+</body>
+</html>
